@@ -146,7 +146,7 @@
 								</select>
 							</div>
 						</div>
-						{if $TM_CONSTRUCTION eq 'construction'}<style>.tmTaxModeHidden{display:none !important;}</style>{/if}
+						{if $TM_CONSTRUCTION eq 'construction'}<style>{literal}.tmTaxModeHidden{display:none !important;}{/literal}</style>{/if}
 					</div>
 				</div>
 			</div>
@@ -238,10 +238,10 @@
 			   nascondendo via CSS le altre righe (restano nel DOM per i calcoli JS). *}
 			{assign var=TM_CONSTRUCTION value=getenv('TM_FLAVOR')}
 			{if $TM_CONSTRUCTION eq 'construction'}
-			<style>
+			<style>{literal}
 				#lineItemResult > tbody > tr { display: none !important; }
 				#lineItemResult > tbody > tr.tmGrandTotalRow { display: table-row !important; }
-			</style>
+			{/literal}</style>
 			{/if}
 			<table class="table table-bordered blockContainer lineItemTable" id="lineItemResult">
 				<tr>
