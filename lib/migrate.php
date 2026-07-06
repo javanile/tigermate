@@ -249,6 +249,13 @@ if (!in_array('SecondTestMethod', $universalMethods)) {
     echo "Universal workflow method already registered: SecondTestMethod\n";
 }
 
+if (!in_array('deleteRecordByModuleAndTitle', $universalMethods)) {
+    $emm->addEntityMethod('*', 'deleteRecordByModuleAndTitle', 'modules/com_vtiger_workflow/tasks/VTUniversalMethodHandler.php', 'VTEntityMethodTask_deleteRecordByModuleAndTitle');
+    echo "Registered universal workflow method: deleteRecordByModuleAndTitle\n";
+} else {
+    echo "Universal workflow method already registered: deleteRecordByModuleAndTitle\n";
+}
+
 // Add projectmilestonedeliverydate field to ProjectMilestone module
 $projectMilestoneModule = Vtiger_Module::getInstance('ProjectMilestone');
 if ($projectMilestoneModule) {
