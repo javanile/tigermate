@@ -60,7 +60,7 @@
     <input id="projecttasks"  type="hidden" value="{Vtiger_Util_Helper::toSafeHTML(Zend_Json::encode($PROJECT_TASKS))}">
     <input id="originalprojecttasks" type="hidden" value="{Vtiger_Util_Helper::toSafeHTML(Zend_Json::encode($PROJECT_TASKS))}">
     <input id="userDateFormat" type="hidden" value="{$USER_DATE_FORMAT}">
-    <div id="workSpace" style="padding:0px;border:1px solid #e5e5e5;position:relative;margin:0 5px;overflow:auto;"></div>
+    <div id="workSpace" style="clear:both;padding:0px;border:1px solid #e5e5e5;position:relative;margin:0 5px;overflow:auto;"></div>
     <div id="gantEditorTemplates" style="display:none;">
         <div class="__template__" type="TASKSEDITHEAD"><!--
         <table class="gdfTable" cellspacing="0" cellpadding="0">
