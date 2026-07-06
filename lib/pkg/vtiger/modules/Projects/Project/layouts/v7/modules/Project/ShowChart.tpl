@@ -292,16 +292,28 @@
             function resizeGanttWorkspace() {
                 var $ws = $('#workSpace');
                 if ($ws.length === 0) return;
-                // viewport-relative top: fits regardless of page scroll position
-                var rectTop = $ws[0].getBoundingClientRect().top;
-                var windowHeight = $(window).height();
+                var windowHeight = window.innerHeight || $(window).height();
                 var legendHeight = $('#ganttLegendPanel').is(':visible') ? $('#ganttLegendPanel').outerHeight(true) : 0;
                 // small bottom gap so the page never grows a vertical scrollbar
-                var bottomGap = 16;
+                var bottomGap = 12;
+
+                // Pass 1: first estimate from viewport-relative top of the workspace
+                var rectTop = $ws[0].getBoundingClientRect().top;
                 var newHeight = windowHeight - rectTop - legendHeight - bottomGap;
                 if (newHeight < 200) newHeight = 200;
                 // border-box so the 1px border is included in the computed height
                 $ws.css({ 'box-sizing': 'border-box', 'height': newHeight + 'px' });
+
+                // Pass 2: whatever still overflows the page (footer, top bar
+                // compensation, outer margins, ...) is subtracted so that no
+                // page-level vertical scrollbar appears. The Gantt keeps its
+                // own internal scroll inside #workSpace.
+                var overflow = document.documentElement.scrollHeight - windowHeight;
+                if (overflow > 0) {
+                    newHeight -= overflow;
+                    if (newHeight < 200) newHeight = 200;
+                    $ws.css('height', newHeight + 'px');
+                }
             }
             resizeGanttWorkspace();
             $(window).on('resize', resizeGanttWorkspace);
