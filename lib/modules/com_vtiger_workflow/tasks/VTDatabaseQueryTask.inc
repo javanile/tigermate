@@ -48,6 +48,16 @@ class VTDatabaseQueryTask extends VTTask {
             $type = self::statementType($resolved);
             if ($type === 'SELECT') {
                 $row = $adb->fetch_array($result);
+                if (is_array($row)) {
+                    // PearDatabase::fetch_array() runs every value through to_html(),
+                    // turning e.g. "à" into "&agrave;". Decode it back so that values
+                    // carried into the next statements ($_row[...]) match the raw DB
+                    // content — otherwise a type/zona with accented chars (e.g.
+                    // "Verifica Planarità") never matches and totals stay at 0.
+                    $row = array_map(function ($v) {
+                        return is_string($v) ? html_entity_decode($v, ENT_QUOTES) : $v;
+                    }, $row);
+                }
                 $lastRow = $row ? array_filter($row, fn($k) => !is_int($k), ARRAY_FILTER_USE_KEY) : array();
             } elseif ($type === 'INSERT' || $type === 'REPLACE') {
                 $lastInsertId = $adb->database->Insert_ID();
