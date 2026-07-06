@@ -133,16 +133,20 @@
 								<input type="hidden" value="{$SELECTED_CURRENCY.currency_id}" id="selectedCurrencyId" />
 							</div>
 						</div>
-						<div class="col-sm-4">
+						{* Construction flavor: la tassazione è sempre "Gruppo"; la tendina viene
+						   forzata a group e nascosta via CSS (mantenuta nel DOM per il submit). *}
+						{assign var=TM_CONSTRUCTION value=getenv('TM_FLAVOR')}
+						<div class="col-sm-4{if $TM_CONSTRUCTION eq 'construction'} tmTaxModeHidden{/if}">
 							<div class="pull-right">
 								<i class="fa fa-info-circle"></i>&nbsp;
 								<label>{vtranslate('LBL_TAX_MODE',$MODULE)}</label>&nbsp;
 								<select class="select2 lineItemTax" id="taxtype" name="taxtype" style="width: 150px;">
-									<option value="individual" {if $IS_INDIVIDUAL_TAX_TYPE}selected{/if}>{vtranslate('LBL_INDIVIDUAL', $MODULE)}</option>
-									<option value="group" {if $IS_GROUP_TAX_TYPE}selected{/if}>{vtranslate('LBL_GROUP', $MODULE)}</option>
+									<option value="individual" {if $IS_INDIVIDUAL_TAX_TYPE and $TM_CONSTRUCTION neq 'construction'}selected{/if}>{vtranslate('LBL_INDIVIDUAL', $MODULE)}</option>
+									<option value="group" {if $IS_GROUP_TAX_TYPE or $TM_CONSTRUCTION eq 'construction'}selected{/if}>{vtranslate('LBL_GROUP', $MODULE)}</option>
 								</select>
 							</div>
 						</div>
+						{if $TM_CONSTRUCTION eq 'construction'}<style>.tmTaxModeHidden{display:none !important;}</style>{/if}
 					</div>
 				</div>
 			</div>
@@ -230,6 +234,15 @@
 		</div>
 		<br>
 		<div class="fieldBlockContainer">
+			{* Construction flavor: nel footer totali mostra solo il Totale finale,
+			   nascondendo via CSS le altre righe (restano nel DOM per i calcoli JS). *}
+			{assign var=TM_CONSTRUCTION value=getenv('TM_FLAVOR')}
+			{if $TM_CONSTRUCTION eq 'construction'}
+			<style>
+				#lineItemResult > tbody > tr { display: none !important; }
+				#lineItemResult > tbody > tr.tmGrandTotalRow { display: table-row !important; }
+			</style>
+			{/if}
 			<table class="table table-bordered blockContainer lineItemTable" id="lineItemResult">
 				<tr>
 					<td width="83%">
@@ -470,7 +483,7 @@
 						</span>
 					</td>
 				</tr>
-				<tr valign="top">
+				<tr valign="top" class="tmGrandTotalRow">
 					<td width="83%">
 						<span class="pull-right"><strong>{vtranslate('LBL_GRAND_TOTAL',$MODULE)}</strong></span>
 					</td>
