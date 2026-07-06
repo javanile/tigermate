@@ -38,10 +38,12 @@
 	   each dynamic parameter when the user picks the "Campo" value type. Additive:
 	   does not affect existing behaviour when a parameter is left as raw value. *}
 	<div id="entityMethodFieldOptions" style="display:none;"><select>{$ALL_FIELD_OPTIONS}</select></div>
+	<input type="hidden" id="entityMethodModuleNameFallback" value="{$WORKFLOW_MODEL->get('module_name')|escape:'html'}">
 
 	<script type="text/javascript">
+	{literal}
 	(function(){
-		var moduleNameVal = jQuery('#module_name').val() || '{$WORKFLOW_MODEL->get('module_name')|escape:'javascript'}';
+		var moduleNameVal = jQuery('#module_name').val() || jQuery('#entityMethodModuleNameFallback').val() || '';
 		var savedParams   = {};
 		try { savedParams = JSON.parse(jQuery('#entityMethodParameters').val() || '{}'); } catch(e){}
 
@@ -155,5 +157,6 @@
 
 		jQuery('#saveTask').on('submit', serializeParams);
 	})();
+	{/literal}
 	</script>
 {/strip}
