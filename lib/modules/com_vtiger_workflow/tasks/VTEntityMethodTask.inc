@@ -8,15 +8,35 @@
  * All Rights Reserved.
  ************************************************************************************/
 require_once('modules/com_vtiger_workflow/VTEntityMethodManager.inc');
+require_once('modules/com_vtiger_workflow/VTSimpleTemplate.inc');
+require_once('modules/com_vtiger_workflow/VTEntityCache.inc');
+require_once('modules/com_vtiger_workflow/VTWorkflowUtils.php');
 class VTEntityMethodTask extends VTTask{
-	
+
 	public $executeImmediately = true;
-	
+
 	public function getFieldNames(){return array('methodName', 'parameters');}
 	public function doTask($entityData){
 		global $adb;
 		$emm = new VTEntityMethodManager($adb);
 		$params = !empty($this->parameters) ? json_decode($this->parameters, true) : array();
+
+		// Resolve workflow merge-tags (e.g. $projectname) contained in the task
+		// parameters against the triggering record, so custom methods receive the
+		// actual field values instead of the raw placeholders.
+		if (is_array($params) && !empty($params)) {
+			$util = new VTWorkflowUtils();
+			$admin = $util->adminUser();
+			$entityCache = new VTEntityCache($admin);
+			$entityId = $entityData->getId();
+			foreach ($params as $key => $value) {
+				if (is_string($value) && strpos($value, '$') !== false) {
+					$template = new VTSimpleTemplate($value);
+					$params[$key] = $template->render($entityCache, $entityId);
+				}
+			}
+		}
+
 		$emm->executeMethod($entityData, $this->methodName, $params);
 	}
 }
