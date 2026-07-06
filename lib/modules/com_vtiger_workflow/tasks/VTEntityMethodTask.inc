@@ -19,7 +19,15 @@ class VTEntityMethodTask extends VTTask{
 	public function doTask($entityData){
 		global $adb;
 		$emm = new VTEntityMethodManager($adb);
-		$params = !empty($this->parameters) ? json_decode($this->parameters, true) : array();
+		// $this->parameters may arrive either as a raw JSON string or as an already
+		// decoded array depending on how the task was loaded; handle both safely.
+		$params = $this->parameters;
+		if (is_string($params)) {
+			$params = ($params !== '') ? json_decode($params, true) : array();
+		}
+		if (!is_array($params)) {
+			$params = array();
+		}
 
 		// Resolve workflow merge-tags (e.g. $projectname) contained in the task
 		// parameters against the triggering record, so custom methods receive the
