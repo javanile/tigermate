@@ -292,15 +292,21 @@
             function resizeGanttWorkspace() {
                 var $ws = $('#workSpace');
                 if ($ws.length === 0) return;
-                var offsetTop = $ws.offset().top;
+                // viewport-relative top: fits regardless of page scroll position
+                var rectTop = $ws[0].getBoundingClientRect().top;
                 var windowHeight = $(window).height();
                 var legendHeight = $('#ganttLegendPanel').is(':visible') ? $('#ganttLegendPanel').outerHeight(true) : 0;
-                var newHeight = windowHeight - offsetTop - legendHeight - 20;
+                // small bottom gap so the page never grows a vertical scrollbar
+                var bottomGap = 16;
+                var newHeight = windowHeight - rectTop - legendHeight - bottomGap;
                 if (newHeight < 200) newHeight = 200;
-                $ws.css('height', newHeight + 'px');
+                // border-box so the 1px border is included in the computed height
+                $ws.css({ 'box-sizing': 'border-box', 'height': newHeight + 'px' });
             }
             resizeGanttWorkspace();
             $(window).on('resize', resizeGanttWorkspace);
+            $(window).on('load', resizeGanttWorkspace);
+            setTimeout(resizeGanttWorkspace, 350);
             $('#toggleGanttLegend').on('click', function() {
                 $(this).toggleClass('active');
                 $('#ganttLegendPanel').slideToggle(resizeGanttWorkspace);
