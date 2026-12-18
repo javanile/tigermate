@@ -39,13 +39,7 @@ echo "==> Update"
 sync_code "$backup" "$force"
 make prepare
 
-if [ -n "$(docker compose ps -q --status running mysql </dev/null)" ]; then
-  echo "==> Backup database"
-  docker compose exec -T mysql sh -c \
-    'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysqldump -u root --single-transaction --no-tablespaces --routines --triggers "$MYSQL_DATABASE"' \
-    </dev/null > "$backup/database.sql"
-  gzip "$backup/database.sql"
-fi
+backup_database "$backup"
 
 if [ ! -f .env ]; then
   cp .env.examples .env

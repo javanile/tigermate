@@ -68,3 +68,23 @@ sync_code() {
   tar -xpf "$backup/runtime.tar"
   echo "Code aligned to $(git rev-parse --short HEAD), backup: $backup"
 }
+
+## Dump the database configured in the CRM, which can differ from MYSQL_DATABASE.
+## Nothing to do on a new installation (empty config.inc.php).
+##
+## Usage: backup_database <backup-dir>
+backup_database() {
+  local file="$1/database.sql" name
+  name=$(sed -n "s/^\$dbconfig\['db_name'\] *= *'\([^']*\)'.*/\1/p" lib/config.inc.php 2>/dev/null | head -n1)
+  if [ -z "$name" ]; then return 0; fi
+
+  echo "==> Backup database: $name"
+  docker compose exec -T mysql sh -c \
+    'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysqldump -u root --single-transaction --no-tablespaces --routines --triggers "$1"' \
+    sh "$name" </dev/null > "$file"
+  if ! grep -q '^CREATE TABLE' "$file"; then
+    echo "The dump of '$name' is empty, deploy stopped."
+    return 1
+  fi
+  gzip "$file"
+}
