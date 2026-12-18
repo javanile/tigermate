@@ -27,7 +27,7 @@ watch-assets-stop:
 watch-assets-status:
 	@bash contrib/watch.sh status
 
-fix-permissions:
+fix-permissions: prepare
 	@touch lib/config.inc.php
 	@docker compose run --rm tigermate bash -c "chmod 777 -R lib/modules"
 	@docker compose run --rm tigermate bash -c "\
@@ -60,7 +60,7 @@ release:
 	@bash contrib/release.sh
 
 deploy: release
-	@bash contrib/deploy.sh $(crm)
+	@bash contrib/deploy.sh $(crm) $(force)
 
 shell:
 	@bash contrib/shell.sh $(crm)

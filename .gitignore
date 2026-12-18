@@ -20,7 +20,10 @@
 /lib/user_privileges/
 /lib/config.inc.php
 /lib/tabdata.php
-/lib/test/logo/favicon.ico
+/lib/parent_tabdata.php
+/lib/languages/custom/
+/lib/test/logo/
+/lib/modules/com_vtiger_workflow/tasks/*.dump
 /lib/storage/
 !/lib/storage/.htaccess
 !/lib/storage/vtiger.txt

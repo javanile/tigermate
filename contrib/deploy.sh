@@ -19,4 +19,4 @@ sshpass -p "${ssh_password}" \
       -o UserKnownHostsFile=/dev/null \
       "${ssh_user}@${ssh_host}" \
       -p "${ssh_port:-22}" \
-      bash -s -- "${variables}" < contrib/apply.sh
+      bash -s -- "${variables}" "force=${2:-0}" < <(cat contrib/sync.sh contrib/apply.sh)
